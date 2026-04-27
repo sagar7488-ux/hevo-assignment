@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:14
+    container_name: hevo_postgres
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./pg_hba.conf:/var/lib/postgresql/data/pg_hba.conf
+    command: postgres -c wal_level=logical
+    networks:
+      - hevo-network
+    restart: unless-stopped
+
+  pinggy:
+    image: pinggy/pinggy:latest
+    container_name: pinggy_tunnel
+    # Uses the command string from your .env
+    command: ${PINGGY_CMD}
+    networks:
+      - hevo-network
+    depends_on:
+      - postgres
+
+networks:
+  hevo-network:
+    driver: bridge
